@@ -16,7 +16,7 @@
 
 <p><b>WAN Interface:</b></p>
 <ul>
-    <li>IP: 10.0.17.1XX (your assigned IP)</li>
+    <li>IP: 10.0.17.107</li>
     <li>Subnet: /24</li>
     <li>Gateway: 10.0.17.2</li>
     <li>DNS: 10.0.17.2</li>
