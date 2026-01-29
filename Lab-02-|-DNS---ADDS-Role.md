@@ -16,3 +16,6 @@ DNS
 Translates names to IP addresses
 Allows the domain to exist because the DNS server points to the domain controller 
 
+Forest - is a top-level container/ collection of domains 
+
+Zone - Is a collection of DNS records. 
