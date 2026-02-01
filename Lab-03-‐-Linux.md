@@ -5,6 +5,7 @@ Linux commands
 Sudo -i become root 
 History -cw delete clear command history 
 usermod -aG wheel username
+nmtui - used for editing settings on network devices 
 
 DNS Records
 Log into ad01
