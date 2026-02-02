@@ -1,16 +1,21 @@
-Remote Access Commands 
-ssh user@hostname 
+## Remote Access Commands 
+```bash
+ssh user@hostname
+```
 
-Linux commands 
-Sudo -i become root 
-History -cw delete clear command history 
-usermod -aG wheel username
-nmtui - used for editing settings on network devices 
+## Linux Commands 
+```bash
+sudo -i                      # Become root
+history -cw                  # Delete clear command history
+usermod -aG wheel username   # Add user to wheel group
+nmtui                        # Used for editing settings on network devices
+```
 
-DNS Records
-Log into ad01
-Open DNS Manager (from Server Manager > Tools > DNS)
-Navigate to your forward lookup zone (name.local)
-Right-click → New Host (A or AAAA)
-Name: Hostname IP Address: x.x.x.x
+## DNS Records
+1. Log into ad01
+2. Open DNS Manager (from Server Manager > Tools > DNS)
+3. Navigate to your forward lookup zone (name.local)
+4. Right-click → New Host (A or AAAA)
+5. Name: Hostname 
+6. IP Address: x.x.x.x
 
