@@ -5,8 +5,10 @@ Tells the server that it's not using the address any longer via Unicast, and tha
 
 # DCHP Discover 
 <img width="706" height="529" alt="Screenshot 2026-02-08 170334" src="https://github.com/user-attachments/assets/90cb26c0-da1b-4d1a-bcd3-c4dcdee8f1e6" />
+
 This is a broadcast that comes from your computer to tell the DHCP server I need an IP address! This is the start to a process of Discover, offer, Request, and ACK but once the DHCP server receives this broadcast, indicated by 255.255.255.255, it starts the next step. 
 
 # DHCP ACK 
 <img width="710" height="524" alt="Screenshot 2026-02-08 170742" src="https://github.com/user-attachments/assets/3e215712-d005-4aae-9378-30d7aa9e9acc" />
+
 This is the server and computer finishing and handshaking, and as a last confirmation on the IP address, as well as the subnet mask this is the final step and after this the Client is allowed to use the IP address and the DHCP server marks the address as taken so it isnt assigned to anyone else. 
