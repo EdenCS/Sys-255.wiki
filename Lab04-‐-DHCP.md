@@ -1,3 +1,36 @@
+### 3. DHCP Configuration
+/etc/dhcp/dhcpd.conf
+
+**Things Changed**
+- Domain name: eden.local
+- Subnet: 10.0.5.0/24
+- IP range: 10.0.5.10 - 10.0.5.50
+- Router (gateway): 10.0.5.1
+- DNS servers: 10.0.5.2
+
+### 4. Service Management
+```bash
+# Start the service
+sudo systemctl start dhcpd
+
+# Check status
+sudo systemctl status dhcpd
+
+# Enable at boot
+sudo systemctl enable dhcpd
+```
+
+### 5. Firewall Configuration
+```bash
+## Add DHCP service to firewall
+sudo firewall-cmd --permanent --add-service=dhcp
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+```
+
+---
+
+
 # DHCP release 
 <img width="653" height="459" alt="Screenshot 2026-02-08 165643" src="https://github.com/user-attachments/assets/2bc7dd37-2ede-4923-98e3-f3840c7e9d9f" />
 
