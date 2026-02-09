@@ -1,4 +1,4 @@
-### 3. DHCP Configuration
+### DHCP Configuration
 /etc/dhcp/dhcpd.conf
 
 **Things Changed**
@@ -8,7 +8,7 @@
 - Router (gateway): 10.0.5.1
 - DNS servers: 10.0.5.2
 
-### 4. Service 
+### Service 
 ```bash
 sudo systemctl start dhcpd
 
@@ -17,7 +17,7 @@ sudo systemctl status dhcpd
 sudo systemctl enable dhcpd
 ```
 
-### 5. Firewall Configuration
+### Firewall Configuration
 ```bash
 ## Add DHCP service to firewall
 sudo firewall-cmd --permanent --add-service=dhcp
