@@ -8,15 +8,12 @@
 - Router (gateway): 10.0.5.1
 - DNS servers: 10.0.5.2
 
-### 4. Service Management
+### 4. Service 
 ```bash
-# Start the service
 sudo systemctl start dhcpd
 
-# Check status
 sudo systemctl status dhcpd
 
-# Enable at boot
 sudo systemctl enable dhcpd
 ```
 
