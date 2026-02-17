@@ -7,7 +7,7 @@
 4. Option 2: Set WAN IP - `10.0.17.107`, GW `10.0.17.2`, DNS `10.0.17.2`, no DHCP, no HTTP
 5. Option 2: Set LAN IP - `10.0.5.2`, no GW, no DHCP, no HTTP
 
-## Step 2 - Windows Client (wks01 - Windows 10)
+## Step 2 - Windows Client (wks01 - Windows)
 
 1. In Proxmox, set wks01 NIC → your LAN segment
 2. Create a local admin account
