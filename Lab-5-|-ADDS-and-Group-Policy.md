@@ -1,5 +1,6 @@
 
 <img width="591" height="511" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/de8a579f-a236-46e6-8b1c-ffcd365d8640" />
+<img width="591" height="511" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/4eb11cd4-670b-4e45-a844-54b0a460ea87" />
 
 
 ## Step 1 - Firewall (fw01 - PfSense)
