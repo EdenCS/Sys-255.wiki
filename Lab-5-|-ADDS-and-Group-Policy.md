@@ -4,7 +4,7 @@
 1. In Proxmox, set fw01 net0 → your section's WAN, net1 → your LAN segment
 2. Power on fw01, note MAC addresses to match vtnet0=WAN, vtnet1=LAN
 3. Option 1: Assign interfaces (WAN=vtnet0, LAN=vtnet1, no VLANs)
-4. Option 2: Set WAN IP — `10.0.17.1XX/24`, GW `10.0.17.2`, DNS `10.0.17.2`, no DHCP, no HTTP
+4. Option 2: Set WAN IP — `10.0.17.107/24`, GW `10.0.17.2`, DNS `10.0.17.2`, no DHCP, no HTTP
 5. Option 2: Set LAN IP — `10.0.5.2/24`, no GW, no DHCP, no HTTP
 
 ## Step 2 — Windows Client (wks01 - Windows 10)
