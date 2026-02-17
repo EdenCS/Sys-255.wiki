@@ -4,15 +4,15 @@
 1. In Proxmox, set fw01 net0 → your section's WAN, net1 → your LAN segment
 2. Power on fw01, note MAC addresses to match vtnet0=WAN, vtnet1=LAN
 3. Option 1: Assign interfaces (WAN=vtnet0, LAN=vtnet1, no VLANs)
-4. Option 2: Set WAN IP — `10.0.17.107/24`, GW `10.0.17.2`, DNS `10.0.17.2`, no DHCP, no HTTP
-5. Option 2: Set LAN IP — `10.0.5.2/24`, no GW, no DHCP, no HTTP
+4. Option 2: Set WAN IP — `10.0.17.107`, GW `10.0.17.2`, DNS `10.0.17.2`, no DHCP, no HTTP
+5. Option 2: Set LAN IP — `10.0.5.2`, no GW, no DHCP, no HTTP
 
 ## Step 2 — Windows Client (wks01 - Windows 10)
 
 1. In Proxmox, set wks01 NIC → your LAN segment
 2. Create a local admin account
 3. Rename hostname to `wks01-yourname`
-4. Set static IP: `10.0.5.100/24`, GW `10.0.5.2`, DNS `10.0.5.2`
+4. Set static IP: `10.0.5.100`, GW `10.0.5.2`, DNS `10.0.5.2`
 5. Verify: `ping google.com`
 
 ## Step 3 — Firewall Web GUI
@@ -26,7 +26,7 @@
 ## Step 4 — Active Directory & DNS (ad01 - Windows Server 2019)
 
 1. In Proxmox, set ad01 NIC → your LAN segment
-2. Set IP: `10.0.5.5/24`, GW `10.0.5.2`, DNS `10.0.5.2`
+2. Set IP: `10.0.5.5`, GW `10.0.5.2`, DNS `10.0.5.2`
 3. Set hostname to `ad01-yourname`, reboot
 4. Verify: `ping champlain.edu`
 5. Server Manager → Add Roles → **Active Directory Domain Services** → Add Features
@@ -50,7 +50,7 @@
 ## Step 6 — Linux Setup (dhcp01 - Rocky Linux)
 
 1. In Proxmox, set dhcp01 NIC → your LAN segment
-2. Use `nmtui` to set: IP `10.0.5.3/24`, GW `10.0.5.2`, DNS `10.0.5.5`, search domain `yourname.local`
+2. Use `nmtui` to set: IP `10.0.5.3`, GW `10.0.5.2`, DNS `10.0.5.5`, search domain `yourname.local`
 3. Set hostname: `hostnamectl set-hostname dhcp01-yourname`
 4. Create named user in wheel group: `useradd -G wheel youruser && passwd youruser`
 5. Verify: `ping google.com`, `ping ad01`, `ping fw01`
