@@ -1,5 +1,5 @@
 
-[Untitled Diagram.drawio.html](https://github.com/user-attachments/files/25375908/Untitled.Diagram.drawio.html)
+![Untitled Diagram.drawio.html](https://github.com/user-attachments/files/25375930/Untitled.Diagram.drawio.html)
 
 ## Step 1 - Firewall (fw01 - PfSense)
 
