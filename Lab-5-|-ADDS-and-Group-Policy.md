@@ -23,7 +23,7 @@
 4. Set root password
 5. Verify: `ping champlain.edu` from fw01 shell (option 8)
 
-## Step 4 - Active Directory & DNS (ad01 - Windows Server 2019)
+## Step 4 - Active Directory & DNS (ad01 - Windows Server)
 
 1. In Proxmox, set ad01 NIC → your LAN segment
 2. Set IP: `10.0.5.5`, GW `10.0.5.2`, DNS `10.0.5.2`
