@@ -2,101 +2,90 @@
 <img width="591" height="511" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/4eb11cd4-670b-4e45-a844-54b0a460ea87" />
 
 
-## Step 1 - Firewall (fw01 - PfSense)
+# SYS-255 Rebuild Notes
 
-1. In Proxmox, set fw01 net0 → section's WAN, net1 → LAN segment
-2. Power on fw01, note MAC addresses to match vtnet0=WAN, vtnet1=LAN
-3. Option 1: Assign interfaces (WAN=vtnet0, LAN=vtnet1, no VLANs)
-4. Option 2: Set WAN IP - `10.0.17.107`, GW `10.0.17.2`, DNS `10.0.17.2`, no DHCP, no HTTP
-5. Option 2: Set LAN IP - `10.0.5.2`, no GW, no DHCP, no HTTP
+## 1 - Firewall (fw01)
 
-## Step 2 - Windows Client (wks01 - Windows)
+First thing to do is get the firewall going. In Proxmox, hook up net0 to the WAN and net1 to the LAN. Boot it up and double check that the MAC addresses match - vtnet0 should be WAN and vtnet1 should be LAN.
 
-1. In Proxmox, set wks01 NIC → LAN segment
-2. Create a local admin account
-3. Rename hostname to wks01-eden
-4. Set static IP: `10.0.5.100`, GW `10.0.5.2`, DNS `10.0.5.2`
-5. Verify: `ping google.com`
+At the PfSense menu, pick option 1 to assign interfaces. No VLANs. Then option 2 to set the WAN IP to 10.0.17.107, gateway 10.0.17.2, DNS 10.0.17.2. No DHCP, no HTTP. Hit option 2 again for the LAN side - 10.0.5.2, no gateway here since the firewall IS the gateway. No DHCP, no HTTP.
 
-## Step 3 - Firewall Web GUI
+## 2 - Windows Workstation (wks01)
 
-1. From wks01, browse to `https://10.0.5.2` (bypass cert warning)
-2. Hostname: fw01-eden, Domain: eden.local, Primary DNS: `8.8.8.8`
-3. WAN config: uncheck "Block private networks from entering via WAN"
-4. Set root password
-5. Verify: `ping champlain.edu` from fw01 shell (option 8)
+Put wks01 on the LAN segment in Proxmox. Make a local admin account and rename the computer to wks01-eden.
 
-## Step 4 - Active Directory & DNS (ad01 - Windows Server)
+Give it a static IP of 10.0.5.100, gateway 10.0.5.2, DNS 10.0.5.2. Try pinging google.com to make sure everything's working.
 
-1. In Proxmox, set ad01 NIC → LAN segment
-2. Set IP: `10.0.5.5`, GW `10.0.5.2`, DNS `10.0.5.2`
-3. Set hostname to ad01-eden, reboot
-4. Verify: `ping champlain.edu`
-5. Server Manager → Add Roles → **Active Directory Domain Services** → Add Features
-6. Check "Restart destination server automatically", install
-7. Promote to DC → New Forest → eden.local, set DSRM password
-8. Ignore the .local TLD warning, finish, reboot
-10. DNS Manager → Forward Lookup Zone → New Host (A) for `fw01` → `10.0.5.2`, check "Create PTR"
-11. Create Reverse Lookup Zone for network ID `10.0.5`
-12. Verify PTR records exist for fw01 and ad01
+## 3 - Firewall Web Setup
 
-## Step 5 - Domain Users & Join Workstation
+On wks01, open a browser and go to https://10.0.5.2. You'll get a cert warning, just click through it. Log in with the default PfSense creds.
 
-1. On ad01, ADUC → Users → New User: `first.lastname-adm` → add to **Domain Admins**
-2. Create non-privileged user: `first.lastname`
-3. On wks01: change DNS to `10.0.5.5`
-4. Verify: nslookup eden.local
-5. Join wks01 to eden.local domain (use admin creds)
-6. Reboot wks01
-7. Log in as eden\first.lastname (domain user)
+In the wizard, set hostname to fw01-eden, domain to eden.local, and DNS to 8.8.8.8. On the WAN page, uncheck "Block private networks from entering via WAN" - easy to forget this one. Set a password and finish up.
 
-## Step 6 - Linux Setup (dhcp01 - Rocky Linux)
+Back on the fw01 console, use option 8 to get a shell and ping champlain.edu to make sure it works.
 
-1. In Proxmox, set dhcp01 NIC → LAN segment
-2. Use `nmtui` to set: IP `10.0.5.3`, GW `10.0.5.2`, DNS `10.0.5.5`, search domain eden.local
-3. Set hostname: hostnamectl set-hostname dhcp01-eden
-4. Create named user in wheel group: `useradd -G wheel username && passwd username`
-5. Verify: `ping google.com`, `ping ad01`, `ping fw01`
-6. On ad01: DNS Manager → add A + PTR records for `dhcp01` → `10.0.5.3`
-7. From wks01: verify `ping dhcp01`
+## 4 - Active Directory and DNS (ad01)
 
-## Step 7 - DHCP Service
+Put ad01 on the LAN in Proxmox. Set the IP to 10.0.5.5, gateway 10.0.5.2, and DNS to 10.0.5.2 for now. Change the hostname to ad01-eden and reboot.
 
-1. SSH into dhcp01 from ad01 using PowerShell
-2. `sudo dnf install dhcp-server -y`
-3. `sudo cp /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.bak`
-4. `sudo vi /etc/dhcp/dhcpd.conf` - configure:
-   - domain-name: eden.local
-   - domain-name-servers: `10.0.5.5`
-   - subnet `10.0.5.0` netmask `255.255.255.0`
-   - range 
-   - option routers: `10.0.5.2`
-5. `sudo systemctl start dhcpd`
-6. `sudo systemctl enable dhcpd`
-7. `sudo firewall-cmd --add-service=dhcp --permanent`
-8. `sudo firewall-cmd --reload`
-9. On wks01: change network adapter to "Obtain IP automatically"
-10. Verify: `ipconfig /all` - DHCP server should be `10.0.5.3`
+After it comes back, ping champlain.edu to check connectivity. Then open Server Manager, add the Active Directory Domain Services role. Check the auto-restart box and install.
 
-## Step 8 - Group Policy
+When it finishes, promote it to a domain controller. New forest, name it eden.local. Set a DSRM password. There'll be a warning about the .local domain name - just ignore it and finish. It'll reboot.
 
-### OU Structure
-1. ADUC → right-click eden.local → New OU: `SYS255`
-2. Inside SYS255, create child OUs: `Accounts`, `Computers`, `Groups`
-3. Create users Alice, Bob, Charlie in `SYS255\Accounts`
-4. Drag WKS01 from default Computers to `SYS255\Computers`
-5. Create global security group `custom-desktop` in `SYS255\Groups` - add Alice and Bob
+After that, the DNS will automatically point to 127.0.0.1 (itself) which is normal.
 
-### User GPO - Remove Recycle Bin
-1. GPMC → right-click SYS255 OU → Create GPO: `sys255-desktop`
-2. Security Filtering: add `custom-desktop`, remove `Authenticated Users`, add `Domain Computers`
-3. Delegation → Advanced → Domain Computers: uncheck Apply Group Policy, check Deny
-4. Edit GPO → User Config → Desktop → **Remove Recycle Bin icon** → Enabled
-5. Test: log in as Alice on wks01
+Now set up DNS records. In DNS Manager, go to the forward lookup zone and add an A record for fw01 pointing to 10.0.5.2. Check the box to create the PTR record too. Then create a reverse lookup zone for network 10.0.5 and make sure both fw01 and ad01 have PTR records.
 
-### Computer GPO - Disable Last Login
-1. GPMC → right-click `SYS255\Computers` → Create GPO: `DisableLastLogin`
-2. Security Filtering: apply to `Domain Computers` (not Authenticated Users)
-3. Edit → Computer Config → Windows Settings → Security Settings → Local Policies → Security Options → **Do not display last user name** → Enabled
-4. On wks01 (elevated): `gpupdate /force`
-5. Sign out - login screen should not show last user
+## 5 - Domain Users and Joining wks01
+
+On ad01, open Active Directory Users and Computers. Make two accounts - first.lastname-adm (add this one to Domain Admins) and a regular first.lastname account.
+
+Back on wks01, change the DNS to 10.0.5.5. This is important - it won't join the domain without it. Run nslookup eden.local to make sure it resolves. Then join the domain, reboot, and log in as eden\first.lastname.
+
+## 6 - Linux (dhcp01)
+
+Put dhcp01 on the LAN in Proxmox. Use nmtui to configure networking - IP 10.0.5.3, gateway 10.0.5.2, DNS 10.0.5.5, search domain eden.local. Set the hostname with hostnamectl set-hostname dhcp01-eden.
+
+Make yourself a user account and add it to the wheel group so you have sudo access. Test pinging google.com, ad01, and fw01.
+
+Don't forget to go back to ad01 and add A and PTR DNS records for dhcp01 at 10.0.5.3. Then from wks01, try pinging dhcp01 by name to confirm DNS works.
+
+## 7 - DHCP
+
+SSH into dhcp01 from ad01. Install the DHCP server with sudo dnf install dhcp-server -y.
+
+Back up the default config file first, then edit /etc/dhcp/dhcpd.conf. Set the domain name to eden.local, DNS servers to 10.0.5.5, subnet to 10.0.5.0 with a 255.255.255.0 mask, pick a range for your scope, and set the router to 10.0.5.2.
+
+Start it up and enable it so it runs on boot:
+- sudo systemctl start dhcpd
+- sudo systemctl enable dhcpd
+
+Open the firewall for DHCP traffic - use --permanent or it won't stick after a reboot:
+- sudo firewall-cmd --add-service=dhcp --permanent
+- sudo firewall-cmd --reload
+
+On wks01, switch the network adapter from static to automatic. Run ipconfig /all and confirm the DHCP server shows as 10.0.5.3.
+
+## 8 - Group Policy
+
+### Setting up the OU structure
+
+In ADUC, right-click eden.local and make a new OU called SYS255. Inside that, create three child OUs - Accounts, Computers, and Groups.
+
+Add users Alice, Bob, and Charlie under Accounts. Drag the WKS01 computer from the default Computers folder into the SYS255 Computers OU. Then make a security group called custom-desktop under Groups and add Alice and Bob to it. Not Charlie.
+
+### Removing the Recycle Bin (User GPO)
+
+Open Group Policy Management, right-click the SYS255 OU, and make a new GPO called sys255-desktop.
+
+For security filtering - add custom-desktop, remove Authenticated Users, and add Domain Computers. Then under Delegation, go to Advanced and find Domain Computers. Uncheck Apply Group Policy and set it to Deny.
+
+Edit the GPO and go to User Configuration, find the Desktop settings, and enable "Remove Recycle Bin icon from desktop." Log in as Alice on wks01 to test it.
+
+### Hiding the Last Login (Computer GPO)
+
+Right-click the SYS255 Computers OU and create a GPO called DisableLastLogin. Set security filtering to Domain Computers instead of Authenticated Users.
+
+Edit it and go to Computer Configuration → Windows Settings → Security Settings → Local Policies → Security Options. Enable "Do not display last user name."
+
+On wks01, open an elevated command prompt and run gpupdate /force. Sign out and the login screen shouldn't show who was last logged in.
