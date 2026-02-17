@@ -14,14 +14,14 @@
 
 1. In Proxmox, set wks01 NIC → your LAN segment
 2. Create a local admin account
-3. Rename hostname to `wks01-yourname`
+3. Rename hostname to wks01-eden
 4. Set static IP: `10.0.5.100`, GW `10.0.5.2`, DNS `10.0.5.2`
 5. Verify: `ping google.com`
 
 ## Step 3 - Firewall Web GUI
 
 1. From wks01, browse to `https://10.0.5.2` (bypass cert warning)
-2. Hostname: `fw01-yourname`, Domain: `yourname.local`, Primary DNS: `8.8.8.8`
+2. Hostname: fw01-eden, Domain: eden.local, Primary DNS: `8.8.8.8`
 3. WAN config: uncheck "Block private networks from entering via WAN"
 4. Set root password
 5. Verify: `ping champlain.edu` from fw01 shell (option 8)
@@ -30,11 +30,11 @@
 
 1. In Proxmox, set ad01 NIC → your LAN segment
 2. Set IP: `10.0.5.5`, GW `10.0.5.2`, DNS `10.0.5.2`
-3. Set hostname to `ad01-yourname`, reboot
+3. Set hostname to ad01-eden, reboot
 4. Verify: `ping champlain.edu`
 5. Server Manager → Add Roles → **Active Directory Domain Services** → Add Features
 6. Check "Restart destination server automatically", install
-7. Promote to DC → New Forest → `yourname.local`, set DSRM password
+7. Promote to DC → New Forest → eden.local, set DSRM password
 8. Ignore the .local TLD warning, finish, reboot
 10. DNS Manager → Forward Lookup Zone → New Host (A) for `fw01` → `10.0.5.2`, check "Create PTR"
 11. Create Reverse Lookup Zone for network ID `10.0.5`
@@ -45,16 +45,16 @@
 1. On ad01, ADUC → Users → New User: `first.lastname-adm` → add to **Domain Admins**
 2. Create non-privileged user: `first.lastname`
 3. On wks01: change DNS to `10.0.5.5`
-4. Verify: `nslookup yourname.local`
-5. Join wks01 to `yourname.local` domain (use admin creds)
+4. Verify: nslookup eden.local
+5. Join wks01 to eden.local domain (use admin creds)
 6. Reboot wks01
-7. Log in as `yourname\first.lastname` (domain user)
+7. Log in as eden\first.lastname (domain user)
 
 ## Step 6 - Linux Setup (dhcp01 - Rocky Linux)
 
 1. In Proxmox, set dhcp01 NIC → your LAN segment
-2. Use `nmtui` to set: IP `10.0.5.3`, GW `10.0.5.2`, DNS `10.0.5.5`, search domain `yourname.local`
-3. Set hostname: `hostnamectl set-hostname dhcp01-yourname`
+2. Use `nmtui` to set: IP `10.0.5.3`, GW `10.0.5.2`, DNS `10.0.5.5`, search domain eden.local
+3. Set hostname: hostnamectl set-hostname dhcp01-eden
 4. Create named user in wheel group: `useradd -G wheel youruser && passwd youruser`
 5. Verify: `ping google.com`, `ping ad01`, `ping fw01`
 6. On ad01: DNS Manager → add A + PTR records for `dhcp01` → `10.0.5.3`
@@ -66,7 +66,7 @@
 2. `sudo dnf install dhcp-server -y`
 3. `sudo cp /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.bak`
 4. `sudo vi /etc/dhcp/dhcpd.conf` - configure:
-   - domain-name: `yourname.local`
+   - domain-name: eden.local
    - domain-name-servers: `10.0.5.5`
    - subnet `10.0.5.0` netmask `255.255.255.0`
    - range (your chosen scope)
@@ -81,7 +81,7 @@
 ## Step 8 - Group Policy
 
 ### OU Structure
-1. ADUC → right-click `yourname.local` → New OU: `SYS255`
+1. ADUC → right-click eden.local → New OU: `SYS255`
 2. Inside SYS255, create child OUs: `Accounts`, `Computers`, `Groups`
 3. Create users Alice, Bob, Charlie in `SYS255\Accounts`
 4. Drag WKS01 from default Computers to `SYS255\Computers`
