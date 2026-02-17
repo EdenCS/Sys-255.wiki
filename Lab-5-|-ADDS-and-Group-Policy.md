@@ -1,4 +1,6 @@
 
+[Untitled Diagram.drawio.html](https://github.com/user-attachments/files/25375908/Untitled.Diagram.drawio.html)
+
 ## Step 1 - Firewall (fw01 - PfSense)
 
 1. In Proxmox, set fw01 net0 → your section's WAN, net1 → your LAN segment
