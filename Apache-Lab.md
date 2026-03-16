@@ -1,6 +1,6 @@
 ## Linux Domain Join
 
-1. Do basics — change IP address, add it to the DNS pointers
+1. Do basics change IP address, add it to the DNS pointers
 2. Install required packages:
 ```
    realmd samba samba-common oddjob oddjob-mkhomedir sssd
